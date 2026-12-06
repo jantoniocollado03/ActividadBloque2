@@ -1,0 +1,52 @@
+@startuml
+class Recurso {
+  - {static} TotalCreados : int  <<private set>>
+  + Codigo : string
+  + Nombre : string
+  + PrecioDia : decimal
+  + Disponible : bool <<private set>>
+  + VecesAlquilado : int <<private set>>
+  + Recurso(prefijo, nombre, precioDia)
+  + {virtual} Precio(dias : int) : decimal
+  + Alquilar(dias : int) : decimal
+  + Devolver() : void
+  + {override} ToString() : string
+}
+class Taladro {
+  - {static} Prefijo = "TAL"
+  - {static} PrecioPorDia = 6
+  + PotenciaW : int
+  + Taladro(nombre, potenciaW)
+  + {override} ToString() : string
+}
+class Andamio {
+  - {static} Prefijo = "AND"
+  - {static} PrecioPorMetroDia = 2
+  + Metros : int
+  + Andamio(nombre, metros)
+  + {override} Precio(dias : int) : decimal
+  + {override} ToString() : string
+}
+class Catalogo {
+  - _recursos : List<Recurso>
+  + Recaudado : decimal <<private set>>
+  + Añadir(recurso)
+  + TryBuscar(codigo, out recurso) : bool
+  + Alquilar(recurso, dias) : decimal
+  + Estado() : (int, int)
+  + Todos() : List<Recurso>
+}
+class RecursoNoDisponibleException {
+  + Codigo : string
+}
+class Validacion <<internal static>> {
+  ~ {static} Rango(valor, minimo, maximo, nombre)
+}
+Exception <|-- RecursoNoDisponibleException
+Recurso <|-- Taladro
+Recurso <|-- Andamio
+Catalogo o-- "0..*" Recurso
+Recurso ..> RecursoNoDisponibleException : lanza
+Taladro ..> Validacion
+Andamio ..> Validacion
+@enduml
